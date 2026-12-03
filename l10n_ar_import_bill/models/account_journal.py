@@ -3,7 +3,6 @@
 import base64
 from io import BytesIO
 
-import pandas as pd
 from odoo import _, models
 from odoo.exceptions import UserError
 
@@ -46,6 +45,17 @@ class AccountJournal(models.Model):
         return super().create_document_from_attachment(attachment_ids)
 
     def import_bills_from_xls(self, attachments):
+        try:
+            import pandas as pd
+        except (ImportError, ValueError) as err:
+            raise UserError(
+                _(
+                    "Cannot load pandas for ARCA spreadsheet import (%s). "
+                    "On Odoo.sh, ensure requirements.txt pins numpy==1.26.4 "
+                    "and pandas==2.2.3, then rebuild."
+                )
+                % err
+            ) from err
         for attachment in attachments:
             file_content = base64.b64decode(attachment.datas)
             try:
